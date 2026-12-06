@@ -189,17 +189,16 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 const EMBED = true; /* false where third-party frames are blocked (claude.ai preview) */
 const $=s=>document.querySelector(s);
 const SEQ=[{dir:"assets/a/",n:72},{dir:"assets/b/",n:72},{dir:"assets/c/",n:72}];
-const TOURS={
-  assila:"https://my.matterport.com/show/?m=yvPUSdA1poe&play=1&qs=1&brand=0&title=0&help=0&hl=0",
-  rixos:"https://my.matterport.com/show/?m=U3NUyaJtP6k&play=1&qs=1&brand=0&title=0&help=0&hl=0"};
+const POW="https://my.matterport.com/show/?m=oFLwVgwUNqm&play=1&qs=1&brand=0&title=0&help=0&hl=0&lang=en-US";
+const ASSILA="https://my.matterport.com/show/?m=yvPUSdA1poe&play=1&qs=1&brand=0&title=0&help=0&hl=0";
 /* spaces in cutaway image fractions [x0,y0,x1,y1] */
 const SPACES=[
-  {id:"s1",k:"Sleeping carriage",h:"Suite I",p:"11 m² · private en-suite · butler service",r:[.050,.355,.137,.645],tour:"assila",prev:"assets/v6.mp4",poster:"assets/assila_walk.jpg"},
-  {id:"s2",k:"Sleeping carriage",h:"Suite II",p:"Marquetry, equestrian details, in-suite dining",r:[.145,.355,.232,.645],tour:"assila",prev:"assets/v6.mp4",poster:"assets/assila_walk.jpg"},
-  {id:"s3",k:"Sleeping carriage",h:"Suite III",p:"A sanctuary of craft, privacy and soft light",r:[.238,.355,.325,.645],tour:"assila",prev:"assets/v6.mp4",poster:"assets/assila_walk.jpg"},
-  {id:"d",k:"Restaurant carriage",h:"The Dining Car",p:"Dinner as the dunes turn gold",r:[.370,.350,.665,.650],tour:"rixos",prev:"assets/v4.mp4",poster:"assets/rixos.jpg"},
-  {id:"m",k:"Lounge carriage",h:"The Majlis",p:"Coffee, music and stories between destinations",r:[.700,.350,.968,.650],tour:"rixos",prev:"assets/v5.mp4",poster:"assets/rixos.jpg"}];
-const STAND={assila:"Stand-in 3D tour: Assila, a Rocco Forte hotel, Jeddah (captured by H&H). Final tours are scanned on the carriages.",rixos:"Stand-in 3D tour: Rixos Murjana suite. Final tours are scanned on the carriages."};
+  {id:"s1",k:"Sleeping carriage",h:"Suite I",p:"11 m² · private en-suite · butler service",r:[.050,.355,.137,.645],tour:"assila",url:ASSILA,prev:"assets/v6.mp4",poster:"assets/assila_walk.jpg"},
+  {id:"s2",k:"Sleeping carriage",h:"Suite II",p:"Twin beds, carved panelling, desert at the window",r:[.145,.355,.232,.645],tour:"pow",url:POW+"&ss=162&sr=-1.99,1.47",prev:"assets/v6.mp4",poster:"assets/pow_suite2.jpg"},
+  {id:"s3",k:"Sleeping carriage",h:"Suite III",p:"A double suite under a hand-painted ceiling",r:[.238,.355,.325,.645],tour:"pow",url:POW+"&ss=112&sr=-1.96,-1.48",prev:"assets/v6.mp4",poster:"assets/pow_suite3.jpg"},
+  {id:"d",k:"Restaurant carriage",h:"The Dining Car",p:"Dinner as the dunes turn gold",r:[.370,.350,.665,.650],tour:"pow",url:POW+"&ss=99&sr=-.38,1.16",prev:"assets/v4.mp4",poster:"assets/pow_dining.jpg"},
+  {id:"m",k:"Lounge carriage",h:"The Majlis",p:"Coffee, music and stories between destinations",r:[.700,.350,.968,.650],tour:"pow",url:POW,prev:"assets/v5.mp4",poster:"assets/pow_majlis.jpg"}];
+const STAND={assila:"Stand-in 3D tour: Assila, a Rocco Forte hotel, Jeddah (captured by H&H). Final tours are scanned on the carriages.",pow:"Stand-in 3D tour: Palace on Wheels, India, a real luxury train (not an H&H capture). Final tours are scanned on the carriages."};
 
 /* ---------- load ---------- */
 const frames=[];let loaded=0;const imgs={cut:new Image(),roof:new Image()};imgs.cut.src="assets/cut.jpg";imgs.roof.src="assets/roof.jpg";
@@ -294,7 +293,7 @@ function mini(){ $("#mini").innerHTML=SPACES.map((s,i)=>(i===3||i===4?'<span cla
   [...$("#mini").querySelectorAll("button")].forEach(b=>b.onclick=()=>swap(+b.dataset.i));}
 function loadTour(i){const s=SPACES[i];$("#poster").src=s.poster;$("#wk").textContent=s.k;$("#wh").textContent=s.h;$("#stand").textContent=STAND[s.tour];portal.classList.remove("ready");
   const old=portal.querySelector("iframe");
-  if(EMBED){if(old&&old.dataset.t===s.tour){portal.classList.add("ready");return;}old&&old.remove();const f=document.createElement("iframe");f.dataset.t=s.tour;f.allow="xr-spatial-tracking; fullscreen";f.allowFullscreen=true;f.title="Matterport 3D walkthrough";f.src=TOURS[s.tour];f.onload=()=>setTimeout(()=>portal.classList.add("ready"),600);portal.insertBefore(f,$("#loadmsg"));}
+  if(EMBED){if(old&&old.dataset.u===s.url){portal.classList.add("ready");return;}old&&old.remove();const f=document.createElement("iframe");f.dataset.u=s.url;f.allow="xr-spatial-tracking; fullscreen";f.allowFullscreen=true;f.title="Matterport 3D walkthrough";f.src=s.url;f.onload=()=>setTimeout(()=>portal.classList.add("ready"),600);portal.insertBefore(f,$("#loadmsg"));}
   else{$("#loadmsg").textContent="Live 3D walkthrough plays here in the hosted tour";}
   mini();}
 function panNow(){const t=seg(prog(),P.pan),e=x=>x*x*(3-2*x);return t<.25?.5-.5*e(t/.25):e((t-.25)/.75);}
