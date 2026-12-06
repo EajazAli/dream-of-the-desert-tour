@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Dream of the Desert · Virtual Tour</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Nunito+Sans:opsz,wght@6..12,300;6..12,400;6..12,600&display=swap" rel="stylesheet">
@@ -55,7 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,9,18,.5) 0%,rgba(20,9,18,0) 26%,rgba(20,9,18,0) 64%,rgba(20,9,18,.7) 100%)}
-.brand{position:absolute;top:18px;left:max(4vw,16px);font-family:Fraunces,"Ogg",Georgia,serif;font-style:italic;font-size:22px;z-index:5}
+.brand{position:absolute;top:calc(18px + env(safe-area-inset-top));left:max(4vw,16px);font-family:Fraunces,"Ogg",Georgia,serif;font-style:italic;font-size:22px;z-index:5}
 .cap{position:absolute;left:0;right:0;text-align:center;padding:0 6vw;opacity:0;transform:translateY(16px);transition:opacity .9s,transform .9s;pointer-events:none;z-index:4}
 .cap.on{opacity:1;transform:none}
 .cap h1{font-size:clamp(40px,7vw,96px)}.cap h2{font-size:clamp(30px,4.6vw,60px)}
@@ -75,7 +75,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 @keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 .hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:5;font-size:13px;color:var(--cream);background:rgba(20,9,18,.55);border:1px solid rgba(201,163,94,.35);padding:8px 16px;border-radius:30px;opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap}
 .hint.on{opacity:1}
-@media(max-width:700px){.rail button span{display:none}.hud{bottom:auto;top:54px}.brand{font-size:19px}}
+@media(max-width:700px){.rail button span{display:none}.hud{bottom:auto;top:calc(54px + env(safe-area-inset-top))}.brand{font-size:19px}#c4{top:22%}#c4 h2{font-size:34px;text-shadow:0 2px 18px rgba(20,9,18,.8)}.hint{bottom:calc(22px + env(safe-area-inset-bottom))}}
 </style>
 <section id="tour" aria-label="Dream of the Desert virtual tour">
   <div class="stage" id="stage">
@@ -146,7 +146,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .stand{position:absolute;left:50%;transform:translateX(-50%);top:16px;text-align:center;max-width:420px;font-size:11px;color:rgba(244,234,219,.6);max-width:260px;background:rgba(20,9,18,.6);padding:6px 10px;border-radius:6px}
 .loadmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;color:var(--cream);background:rgba(20,9,18,.6);padding:8px 14px;border-radius:20px;transition:opacity .5s}
 #portal.ready .loadmsg{opacity:0}
-@media(max-width:700px){.mini button{min-width:44px}.mini button i{width:34px}.stand{display:none}.where b{font-size:18px}}
+@media(max-width:700px){.mini{bottom:calc(14px + env(safe-area-inset-bottom));padding:6px;gap:2px}.mini button{min-width:52px;font-size:10px;white-space:nowrap;padding:2px 3px}.mini button i{width:40px}.mini .gap{display:none}.where{top:58px;padding:6px 12px}.where b{font-size:18px}.back{top:12px;right:12px;padding:8px 14px;font-size:13px}.stand{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));left:12px;right:12px;transform:none;max-width:none;font-size:10px;line-height:1.4}}
 </style>
 <div id="portal" role="dialog" aria-modal="true" aria-label="3D walkthrough">
   <img class="poster" id="poster" alt="">
@@ -180,7 +180,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .endline.on{opacity:1}
 .endline h2{font-size:clamp(30px,4vw,54px)}
 .endline p{color:var(--mute);font-size:13px;margin:10px 0 0}
-@media(max-width:700px){.jt{top:84px;right:16px}.jt p{display:none}.endline{bottom:5%;padding:0 16px}}
+@media(max-width:700px){.jt{top:76px;right:16px}.jt h2{font-size:30px}.jt p{display:none}.tabs button{flex:1;padding:8px 10px}.endline{bottom:auto;top:calc(76px + 190px);padding:0 16px}.endline h2{font-size:26px}}
 </style>
 <p style="position:absolute;left:-9999px">Concept virtual tour by H&amp;H Technology for Dream of the Desert.</p>
 
@@ -188,7 +188,8 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 {
 const EMBED = true; /* false where third-party frames are blocked (claude.ai preview) */
 const $=s=>document.querySelector(s);
-const SEQ=[{dir:"assets/a/",n:72},{dir:"assets/b/",n:72},{dir:"assets/c/",n:72}];
+const PORT=innerWidth/innerHeight<.8;const SUF=PORT?"p/":"/";
+const SEQ=[{dir:"assets/a"+SUF,n:72},{dir:"assets/b"+SUF,n:72},{dir:"assets/c"+SUF,n:72}];
 const POW="https://my.matterport.com/show/?m=oFLwVgwUNqm&play=1&qs=1&brand=0&title=0&help=0&hl=0&lang=en-US";
 const ASSILA="https://my.matterport.com/show/?m=yvPUSdA1poe&play=1&qs=1&brand=0&title=0&help=0&hl=0";
 /* spaces in cutaway image fractions [x0,y0,x1,y1] */
@@ -216,12 +217,23 @@ const ok=im=>im&&im.complete&&im.naturalWidth;
 function cover(im,alpha=1){if(!ok(im))return false;const s=Math.max(CW/im.naturalWidth,CH/im.naturalHeight);const w=im.naturalWidth*s,h=im.naturalHeight*s;cx.globalAlpha=alpha;cx.drawImage(im,(CW-w)/2*DPR,(CH-h)/2*DPR,w*DPR,h*DPR);cx.globalAlpha=1;return true;}
 function frameAt(i){i=Math.max(0,Math.min(frames.length-1,i));let k=i;while(k>0&&!ok(frames[k]))k--;return frames[k];}
 
-/* cutaway view state: image-space centre + scale */
-function baseView(pan){const W=imgs.cut.naturalWidth||1344,H=imgs.cut.naturalHeight||576;const s=Math.max(CW/W,CH/H*.0+CH/H);const sc=Math.max(CW/W,CH/H);const vw=CW/sc;const cxm=vw/2+(W-vw)*pan;return {x:cxm,y:H/2,s:sc,W,H};}
-let dive=null; /* {from,to,t0,dur,dir} */
-function curView(pan){let v=baseView(pan);if(dive){const t=Math.min(1,(performance.now()-dive.t0)/dive.dur);const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const k=dive.dir>0?e:1-e;const a=dive.from,b=dive.to;v={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,s:a.s*Math.pow(b.s/a.s,k),W:a.W,H:a.H};if(t<1)need=true;else if(dive.dir<0)dive=null;}return v;}
-function drawView(im,v,alpha=1){if(!ok(im))return;const dx=CW/2-v.x*v.s,dy=CH/2-v.y*v.s;cx.globalAlpha=alpha;cx.drawImage(im,dx*DPR,dy*DPR,v.W*v.s*DPR,v.H*v.s*DPR);cx.globalAlpha=1;}
-function toScreen(v,fx,fy){return [CW/2+(fx*v.W-v.x)*v.s,CH/2+(fy*v.H-v.y)*v.s];}
+/* cutaway view state: image-space centre, scale, rotation (portrait rolls the train upright) */
+const ease=x=>x*x*(3-2*x);
+function isPort(){return CW/CH<.9;}
+function baseView(pan,d){const W=imgs.cut.naturalWidth||1344,H=imgs.cut.naturalHeight||576;
+  const R=isPort()?Math.PI/2:0, k=ease(d), r=R*k;
+  const s0=Math.max(CW/W,CH/H);
+  const s1=R?Math.max(CW*.86/(H*.34),CH/W):s0;
+  const sc=s0+(s1-s0)*k;
+  const L=(Math.cos(r)**2*CW+Math.sin(r)**2*CH)/sc;
+  const cxm=L>=W?W/2:L/2+(W-L)*pan;
+  return {x:cxm,y:H/2,s:sc,r,W,H};}
+let dive=null;
+function curView(v){if(dive){const t=Math.min(1,(performance.now()-dive.t0)/dive.dur);const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const k=dive.dir>0?e:1-e;const a=dive.from,b=dive.to;v={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,s:a.s*Math.pow(b.s/a.s,k),r:a.r,W:a.W,H:a.H};if(t<1)need=true;else if(dive.dir<0)dive=null;}return v;}
+function drawView(im,v,alpha=1){if(!ok(im))return;cx.save();cx.globalAlpha=alpha;cx.translate(CW/2*DPR,CH/2*DPR);cx.rotate(v.r);cx.drawImage(im,-v.x*v.s*DPR,-v.y*v.s*DPR,v.W*v.s*DPR,v.H*v.s*DPR);cx.restore();}
+function toScreen(v,fx,fy){const dx=(fx*v.W-v.x)*v.s,dy=(fy*v.H-v.y)*v.s,c=Math.cos(v.r),n=Math.sin(v.r);return [CW/2+dx*c-dy*n,CH/2+dx*n+dy*c];}
+function rectScreen(v,r){const pts=[[r[0],r[1]],[r[2],r[1]],[r[0],r[3]],[r[2],r[3]]].map(q=>toScreen(v,q[0],q[1]));const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];}
+function fitScale(v,r){const rw=(r[2]-r[0])*v.W,rh=(r[3]-r[1])*v.H;const up=Math.abs(Math.sin(v.r))>.5;return (up?Math.max(CW/rh,CH/rw):Math.max(CW/rw,CH/rh))*1.02;}
 
 /* ---------- phases ---------- */
 const P={a:[0,.30],rise:[.30,.44],dis:[.44,.49],pan:[.49,.78],up:[.78,.90],map:[.90,1]};
@@ -235,7 +247,7 @@ function render(){
   if(p<P.a[1]){m="a";cover(frameAt(Math.round(seg(p,P.a)*143)));}
   else if(p<P.rise[1]){m="rise";cover(frameAt(144+Math.round(seg(p,P.rise)*71)));}
   else{
-    const t=seg(p,P.pan),e=x=>x*x*(3-2*x);const pan=t<.25?.5-.5*e(t/.25):e((t-.25)/.75);let v=curView(pan);
+    let v=curView(baseView(panNow(),seg(p,P.dis)));
     if(p<P.up[0]||dive){
       const d=seg(p,P.dis);
       drawView(imgs.cut,v,1);if(d<1)drawView(imgs.roof,v,1-d);
@@ -281,7 +293,7 @@ rb.forEach(b=>b.onclick=()=>{const s=$("#tour");scrollTo({top:s.offsetTop+(s.off
 const spots=$("#spots");
 spots.innerHTML=SPACES.map(s=>`<button class="sp" data-id="${s.id}" aria-label="Step inside ${s.h}"></button>`).join("");
 const spEls=[...spots.children];
-function placeSpots(v,on){spots.classList.toggle("on",!!on);if(!v)return;SPACES.forEach((s,i)=>{const [x0,y0]=toScreen(v,s.r[0],s.r[1]),[x1,y1]=toScreen(v,s.r[2],s.r[3]);const e=spEls[i].style;e.left=x0+"px";e.top=y0+"px";e.width=(x1-x0)+"px";e.height=(y1-y0)+"px";});}
+function placeSpots(v,on){spots.classList.toggle("on",!!on);if(!v)return;SPACES.forEach((s,i)=>{const [x0,y0,x1,y1]=rectScreen(v,s.r);const e=spEls[i].style;e.left=x0+"px";e.top=y0+"px";e.width=(x1-x0)+"px";e.height=(y1-y0)+"px";});}
 const card=$("#card"),cardv=$("#cardv");let curPrev="";
 function showCard(i,el){const s=SPACES[i];$("#cardk").textContent=s.k;$("#cardh").textContent=s.h;$("#cardp").textContent=s.p;if(curPrev!==s.prev){cardv.src=s.prev;curPrev=s.prev;}cardv.play().catch(()=>{});const r=el.getBoundingClientRect();let x=r.left+r.width/2-130,y=r.top-210;if(y<10)y=r.bottom+12;x=Math.max(10,Math.min(innerWidth-270,x));card.style.left=x+"px";card.style.top=y+"px";card.classList.add("on");spots.classList.add("dim");el.classList.add("hot");}
 function hideCard(el){card.classList.remove("on");cardv.pause();spots.classList.remove("dim");el&&el.classList.remove("hot");}
@@ -296,27 +308,27 @@ function loadTour(i){const s=SPACES[i];$("#poster").src=s.poster;$("#wk").textCo
   if(EMBED){if(old&&old.dataset.u===s.url){portal.classList.add("ready");return;}old&&old.remove();const f=document.createElement("iframe");f.dataset.u=s.url;f.allow="xr-spatial-tracking; fullscreen";f.allowFullscreen=true;f.title="Matterport 3D walkthrough";f.src=s.url;f.onload=()=>setTimeout(()=>portal.classList.add("ready"),600);portal.insertBefore(f,$("#loadmsg"));}
   else{$("#loadmsg").textContent="Live 3D walkthrough plays here in the hosted tour";}
   mini();}
-function panNow(){const t=seg(prog(),P.pan),e=x=>x*x*(3-2*x);return t<.25?.5-.5*e(t/.25):e((t-.25)/.75);}
-function enter(i,el){if(dive)return;inside=i;const s=SPACES[i];const v=baseView(panNow());returnTo=v;
-  const W=v.W,H=v.H,rw=(s.r[2]-s.r[0])*W,rh=(s.r[3]-s.r[1])*H;const ts=Math.max(CW/rw,CH/rh)*1.02;
-  dive={from:v,to:{x:(s.r[0]+s.r[2])/2*W,y:(s.r[1]+s.r[3])/2*H,s:ts,W,H},t0:performance.now(),dur:1100,dir:1};need=true;
+function panNow(){const t=seg(prog(),P.pan);if(isPort())return ease(t);return t<.25?.5-.5*ease(t/.25):ease((t-.25)/.75);}
+function enter(i,el){if(dive)return;inside=i;const s=SPACES[i];const v=baseView(panNow(),1);returnTo=v;
+  const W=v.W,H=v.H;
+  dive={from:v,to:{x:(s.r[0]+s.r[2])/2*W,y:(s.r[1]+s.r[3])/2*H,s:fitScale(v,s.r),r:v.r,W,H},t0:performance.now(),dur:1100,dir:1};need=true;
   const r=el.getBoundingClientRect();Object.assign(portal.style,{transition:"none",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",borderRadius:"8px"});
   loadTour(i);document.body.classList.add("locked");
   requestAnimationFrame(()=>{portal.style.transition="";portal.classList.add("open");requestAnimationFrame(()=>Object.assign(portal.style,{left:"0px",top:"0px",width:innerWidth+"px",height:innerHeight+"px",borderRadius:"0px"}));});
   setTimeout(()=>{portal.classList.add("full");$("#back").focus();},1100);}
 function swap(i){if(i===inside)return;inside=i;portal.classList.remove("ready");setTimeout(()=>loadTour(i),250);}
 function leave(){if(inside<0)return;const s=SPACES[inside];portal.classList.remove("full");
-  const v=returnTo,[x0,y0]=toScreen(v,s.r[0],s.r[1]),[x1,y1]=toScreen(v,s.r[2],s.r[3]);
+  const v=returnTo,[x0,y0,x1,y1]=rectScreen(v,s.r);
   Object.assign(portal.style,{left:x0+"px",top:y0+"px",width:(x1-x0)+"px",height:(y1-y0)+"px",borderRadius:"8px"});
-  const W=v.W,H=v.H,rw=(s.r[2]-s.r[0])*W,rh=(s.r[3]-s.r[1])*H;
-  dive={from:v,to:{x:(s.r[0]+s.r[2])/2*W,y:(s.r[1]+s.r[3])/2*H,s:Math.max(CW/rw,CH/rh)*1.02,W,H},t0:performance.now(),dur:1100,dir:-1};need=true;
+  const W=v.W,H=v.H;
+  dive={from:v,to:{x:(s.r[0]+s.r[2])/2*W,y:(s.r[1]+s.r[3])/2*H,s:fitScale(v,s.r),r:v.r,W,H},t0:performance.now(),dur:1100,dir:-1};need=true;
   setTimeout(()=>{portal.classList.remove("open");document.body.classList.remove("locked");inside=-1;},1050);}
 $("#back").onclick=leave;
 addEventListener("keydown",e=>{if(e.key==="Escape"&&inside>=0)leave();});
 
 /* ---------- drag to pan in cutaway ---------- */
 let drag=null;
-cv.addEventListener("pointerdown",e=>{const p=prog();if(p<P.pan[0]||p>P.pan[1])return;drag={x:e.clientX,y:scrollY};});
+cv.addEventListener("pointerdown",e=>{const p=prog();if(isPort()||e.pointerType==="touch"||p<P.pan[0]||p>P.pan[1])return;drag={x:e.clientX,y:scrollY};});
 addEventListener("pointermove",e=>{if(!drag)return;const s=$("#tour");const span=(s.offsetHeight-innerHeight)*(P.pan[1]-P.pan[0]);const v=baseView(0);const panPx=v.W*v.s-CW;if(panPx<=0)return;scrollTo(0,drag.y-(e.clientX-drag.x)/panPx*span);});
 addEventListener("pointerup",()=>drag=null);
 
