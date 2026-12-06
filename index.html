@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dream of the Desert · Virtual Tour</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: theatrical, hushed, ultra-luxury — one unbroken camera move
+   IDEA: a film you steer; the train becomes an architect's model you can step into
+   PICTURE: a single full-screen canvas — platform, arrival, crane-up, roofless cutaway, route at night
+   COLOUR and TYPE: night plum, cream, one gold accent · Cormorant Garamond + Jost
+   LAYOUT: no page chrome; quiet HUD bottom-left, chapter rail right, Matterport opens in place */
+:root{color-scheme:dark;--night:#140912;--plum:#3b1736;--cream:#f4eadb;--sand:#d9c3a3;--gold:#c9a35e;--glow:#e8c77e;--mute:rgba(244,234,219,.62)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--night);color:var(--cream)}
+body{font:300 16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<style>
+#loader{position:fixed;inset:0;z-index:90;background:var(--night);display:grid;place-items:center;transition:opacity 1.2s ease,visibility 1.2s}
+#loader.done{opacity:0;visibility:hidden}
+.mark{text-align:center}
+.mark svg{width:84px;height:84px;display:block;margin:0 auto 18px}
+.mark svg path{fill:none;stroke:var(--gold);stroke-width:1.1;stroke-dasharray:240;stroke-dashoffset:240;animation:draw 2.4s ease forwards}
+.mark svg path:nth-child(2){animation-delay:.25s}.mark svg path:nth-child(3){animation-delay:.5s}.mark svg path:nth-child(4){animation-delay:.75s}.mark svg path:nth-child(5){animation-delay:1s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.word{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:30px;opacity:0;animation:fade 1.4s 1s forwards}
+.tag{color:var(--mute);font-size:13px;margin-top:6px;opacity:0;animation:fade 1.4s 1.6s forwards}
+.bar{width:160px;height:1px;background:rgba(244,234,219,.15);margin:26px auto 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+@keyframes fade{to{opacity:1}}
+</style>
+<div id="loader" role="status" aria-label="Loading the tour">
+  <div class="mark">
+    <svg viewBox="0 0 80 80" aria-hidden="true"><path d="M40 70 C40 50 40 30 40 8"/><path d="M40 70 C30 52 24 34 26 14"/><path d="M40 70 C50 52 56 34 54 14"/><path d="M40 70 C22 56 12 40 12 24"/><path d="M40 70 C58 56 68 40 68 24"/></svg>
+    <div class="word">Dream of the Desert</div>
+    <div class="tag">A virtual tour · step into a story</div>
+    <div class="bar"><i id="lbar"></i></div>
+  </div>
+</div>
+
+<!-- STAGE -->
+<style>
+#tour{position:relative;height:1100vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(20,9,18,.5) 0%,rgba(20,9,18,0) 26%,rgba(20,9,18,0) 64%,rgba(20,9,18,.7) 100%)}
+.brand{position:absolute;top:18px;left:max(4vw,16px);font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px;z-index:5}
+.cap{position:absolute;left:0;right:0;text-align:center;padding:0 6vw;opacity:0;transform:translateY(16px);transition:opacity .9s,transform .9s;pointer-events:none;z-index:4}
+.cap.on{opacity:1;transform:none}
+.cap h1{font-size:clamp(40px,7vw,96px)}.cap h2{font-size:clamp(30px,4.6vw,60px)}
+.cap p{max-width:560px;margin:12px auto 0;color:var(--mute);font-size:17px}
+#c1{top:30%}#c2{top:36%}#c3{bottom:15%}#c4{top:12%}
+.hud{position:absolute;left:max(4vw,16px);bottom:22px;z-index:5;font-size:12px;color:var(--mute);pointer-events:none;transition:opacity .4s}
+.hud b{display:block;font-weight:400;color:var(--cream);font-family:"Cormorant Garamond",serif;font-size:21px}
+.rail{position:absolute;right:max(3vw,12px);top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;gap:6px}
+.rail button{display:flex;align-items:center;justify-content:flex-end;gap:10px;min-height:36px;font-size:12px;color:var(--mute)}
+.rail button span{opacity:0;transform:translateX(6px);transition:.3s}
+.rail button:hover span,.rail button.on span{opacity:1;transform:none}
+.rail button i{width:8px;height:8px;border-radius:50%;border:1px solid var(--cream);transition:.3s}
+.rail button.on i{background:var(--gold);border-color:var(--gold);transform:scale(1.3)}
+.rail button.on{color:var(--cream)}
+.cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--mute);text-align:center;transition:opacity .5s;z-index:4;pointer-events:none}
+.cue i{display:block;width:1px;height:34px;background:linear-gradient(var(--gold),transparent);margin:8px auto 0;animation:cue 2s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:5;font-size:13px;color:var(--cream);background:rgba(20,9,18,.55);border:1px solid rgba(201,163,94,.35);padding:8px 16px;border-radius:30px;opacity:0;transition:opacity .5s;pointer-events:none;white-space:nowrap}
+.hint.on{opacity:1}
+@media(max-width:700px){.rail button span{display:none}.hud{bottom:auto;top:54px}.brand{font-size:19px}}
+</style>
+<section id="tour" aria-label="Dream of the Desert virtual tour">
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="veil" id="veil"></div>
+    <div class="brand">Dream of the Desert</div>
+    <div class="cap" id="c1"><h1>Step into a story.</h1><p>Scroll to begin the journey.</p></div>
+    <div class="cap" id="c2"><h2>The light falls on Aja.</h2></div>
+    <div class="cap" id="c3"><h2>And the train arrives.</h2></div>
+    <div class="cap" id="c4"><h2>The train, from above.</h2><p>Choose any space to step inside.</p></div>
+    <div id="spots" aria-label="Spaces on board"></div>
+    <div class="hint" id="hint">Hover a carriage · click to step inside</div>
+    <!-- route layer -->
+    <div id="route"></div>
+    <div class="hud" id="hud"><span id="hudPlace">Ha'il · 17:40</span><b id="hudTitle">The platform</b></div>
+    <nav class="rail" id="rail" aria-label="Chapters">
+      <button data-p="0.02"><span>The platform</span><i></i></button>
+      <button data-p="0.24"><span>The arrival</span><i></i></button>
+      <button data-p="0.56"><span>Inside the train</span><i></i></button>
+      <button data-p="0.93"><span>The route</span><i></i></button>
+    </nav>
+    <div class="cue" id="cue">Scroll<i></i></div>
+  </div>
+</section>
+
+<!-- HOTSPOTS + PREVIEW CARD -->
+<style>
+#spots{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .6s}
+#spots.on{opacity:1}
+#spots.on .sp{pointer-events:auto}
+.sp{position:absolute;border:1px solid rgba(232,199,126,0);border-radius:6px;transition:border-color .3s,box-shadow .3s,background .3s;padding:0}
+.sp::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--cream);box-shadow:0 0 0 0 rgba(244,234,219,.7);animation:pulse 2.2s infinite}
+.sp:hover,.sp:focus-visible,.sp.hot{border-color:var(--glow);box-shadow:0 0 0 1px var(--glow),0 0 40px rgba(232,199,126,.45),inset 0 0 60px rgba(232,199,126,.18);background:rgba(232,199,126,.06)}
+#spots.dim .sp:not(.hot){background:rgba(20,9,18,.35)}
+@keyframes pulse{70%{box-shadow:0 0 0 16px rgba(244,234,219,0)}100%{box-shadow:0 0 0 0 rgba(244,234,219,0)}}
+.card{position:absolute;z-index:7;width:260px;background:rgba(20,9,18,.92);border:1px solid rgba(201,163,94,.45);border-radius:10px;overflow:hidden;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+.card.on{opacity:1;transform:none}
+.card video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000}
+.card div{padding:10px 14px 12px}
+.card small{color:var(--gold);font-size:12px}
+.card h3{font-size:22px;margin:2px 0 4px}
+.card p{margin:0;font-size:13px;color:var(--mute)}
+@media(hover:none){.card{display:none}}
+</style>
+<div class="card" id="card"><video id="cardv" muted loop playsinline preload="none"></video><div><small id="cardk"></small><h3 id="cardh"></h3><p id="cardp"></p></div></div>
+
+<!-- IN-PLACE MATTERPORT -->
+<style>
+#portal{position:fixed;z-index:60;overflow:hidden;background:#000;border-radius:8px;opacity:0;pointer-events:none;transition:left 1.1s cubic-bezier(.7,0,.2,1),top 1.1s cubic-bezier(.7,0,.2,1),width 1.1s cubic-bezier(.7,0,.2,1),height 1.1s cubic-bezier(.7,0,.2,1),border-radius 1.1s,opacity .5s}
+#portal.open{opacity:1;pointer-events:auto}
+#portal .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity 1s}
+#portal iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity 1.2s}
+#portal.ready iframe{opacity:1}
+#portal.ready .poster{opacity:0}
+.ov{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .6s .9s}
+#portal.full .ov{opacity:1}
+.ov>*{pointer-events:auto}
+.where{position:absolute;top:16px;left:16px;background:rgba(20,9,18,.82);border:1px solid rgba(201,163,94,.35);border-radius:8px;padding:8px 14px}
+.where small{display:block;color:var(--gold);font-size:11px}
+.where b{font-family:"Cormorant Garamond",serif;font-weight:400;font-size:22px}
+.back{position:absolute;top:16px;right:16px;background:rgba(20,9,18,.82);border:1px solid rgba(201,163,94,.45);border-radius:30px;padding:10px 18px;font-size:14px;min-height:44px}
+.back:hover{border-color:var(--glow)}
+.mini{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;background:rgba(20,9,18,.85);border:1px solid rgba(201,163,94,.35);border-radius:10px;padding:8px 10px}
+.mini button{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--mute);padding:2px 6px;min-width:56px;min-height:44px;justify-content:center}
+.mini button i{display:block;width:48px;height:12px;border:1px solid rgba(244,234,219,.5);border-radius:3px}
+.mini button.on{color:var(--cream)}.mini button.on i{background:var(--gold);border-color:var(--gold)}
+.mini .gap{width:6px;height:2px;background:rgba(244,234,219,.3)}
+.stand{position:absolute;left:16px;bottom:20px;font-size:11px;color:rgba(244,234,219,.6);max-width:260px;background:rgba(20,9,18,.6);padding:6px 10px;border-radius:6px}
+.loadmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;color:var(--cream);background:rgba(20,9,18,.6);padding:8px 14px;border-radius:20px;transition:opacity .5s}
+#portal.ready .loadmsg{opacity:0}
+@media(max-width:700px){.mini button{min-width:44px}.mini button i{width:34px}.stand{display:none}.where b{font-size:18px}}
+</style>
+<div id="portal" role="dialog" aria-modal="true" aria-label="3D walkthrough">
+  <img class="poster" id="poster" alt="">
+  <div class="loadmsg" id="loadmsg">Opening the 3D walkthrough…</div>
+  <div class="ov">
+    <div class="where"><small id="wk"></small><b id="wh"></b></div>
+    <button class="back" id="back">← Back to the train</button>
+    <div class="mini" id="mini"></div>
+    <div class="stand" id="stand"></div>
+  </div>
+</div>
+
+<!-- ROUTE + END -->
+<style>
+#route{position:absolute;inset:0;z-index:2;opacity:0;pointer-events:none;transition:opacity .6s}
+#route.on{opacity:1}
+#route.live{pointer-events:auto}
+#route svg{position:absolute;inset:0;width:100%;height:100%}
+.rt{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round}
+.city .pt{fill:var(--cream)}
+.city text{fill:var(--cream);font:400 15px Jost,sans-serif}
+.jt{position:absolute;left:max(4vw,16px);top:18%;max-width:380px}
+.jt h2{font-size:clamp(32px,4vw,52px)}
+.jt .stops{margin-top:12px;font-size:12px;letter-spacing:.08em;color:var(--sand)}
+.jt p{color:var(--mute);margin:10px 0 0;font-size:15px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tabs button{border:1px solid rgba(244,234,219,.3);padding:10px 16px;min-height:44px;text-align:left;font-size:14px}
+.tabs button.on{border-color:var(--gold);background:rgba(201,163,94,.12)}
+.tabs small{display:block;color:var(--mute);font-size:11px}
+.endline{position:absolute;left:0;right:0;bottom:12%;text-align:center;opacity:0;transition:opacity 1s}
+.endline.on{opacity:1}
+.endline h2{font-size:clamp(30px,4vw,54px)}
+.endline p{color:var(--mute);font-size:13px;margin:10px 0 0}
+@media(max-width:700px){.jt{top:84px;right:16px}.jt p{display:none}.endline{bottom:5%;padding:0 16px}}
+</style>
+<p style="position:absolute;left:-9999px">Concept virtual tour by H&amp;H Technology for Dream of the Desert.</p>
+
+<script>
+{
+const EMBED = true; /* false where third-party frames are blocked (claude.ai preview) */
+const $=s=>document.querySelector(s);
+const SEQ=[{dir:"assets/a/",n:72},{dir:"assets/b/",n:72},{dir:"assets/c/",n:72}];
+const TOURS={
+  assila:"https://my.matterport.com/show/?m=yvPUSdA1poe&play=1&qs=1&brand=0&title=0&help=0&hl=0",
+  rixos:"https://my.matterport.com/show/?m=U3NUyaJtP6k&play=1&qs=1&brand=0&title=0&help=0&hl=0"};
+/* spaces in cutaway image fractions [x0,y0,x1,y1] */
+const SPACES=[
+  {id:"s1",k:"Sleeping carriage",h:"Suite I",p:"11 m² · private en-suite · butler service",r:[.050,.355,.137,.645],tour:"assila",prev:"assets/v6.mp4",poster:"assets/assila_walk.jpg"},
+  {id:"s2",k:"Sleeping carriage",h:"Suite II",p:"Marquetry, equestrian details, in-suite dining",r:[.145,.355,.232,.645],tour:"assila",prev:"assets/v6.mp4",poster:"assets/assila_walk.jpg"},
+  {id:"s3",k:"Sleeping carriage",h:"Suite III",p:"A sanctuary of craft, privacy and soft light",r:[.238,.355,.325,.645],tour:"assila",prev:"assets/v6.mp4",poster:"assets/assila_walk.jpg"},
+  {id:"d",k:"Restaurant carriage",h:"The Dining Car",p:"Dinner as the dunes turn gold",r:[.370,.350,.665,.650],tour:"rixos",prev:"assets/v4.mp4",poster:"assets/rixos.jpg"},
+  {id:"m",k:"Lounge carriage",h:"The Majlis",p:"Coffee, music and stories between destinations",r:[.700,.350,.968,.650],tour:"rixos",prev:"assets/v5.mp4",poster:"assets/rixos.jpg"}];
+const STAND={assila:"Stand-in 3D tour: Assila, a Rocco Forte hotel, Jeddah (captured by H&H). Final tours are scanned on the carriages.",rixos:"Stand-in 3D tour: Rixos Murjana suite. Final tours are scanned on the carriages."};
+
+/* ---------- load ---------- */
+const frames=[];let loaded=0;const imgs={cut:new Image(),roof:new Image()};imgs.cut.src="assets/cut.jpg";imgs.roof.src="assets/roof.jpg";
+const total=SEQ.reduce((a,s)=>a+s.n,0)+2;
+function tick(){loaded++;$("#lbar").style.width=(loaded/total*100)+"%";if(loaded===total)ready();if(loaded<4||loaded%12===0)need=true;}
+imgs.cut.onload=imgs.cut.onerror=tick;imgs.roof.onload=imgs.roof.onerror=tick;
+SEQ.forEach(s=>{for(let i=1;i<=s.n;i++){const im=new Image();im.decoding="async";im.src=s.dir+String(i).padStart(4,"0")+".webp";im.onload=im.onerror=tick;frames.push(im);}});
+let started=false;function ready(){if(started)return;started=true;setTimeout(()=>$("#loader").classList.add("done"),1500);need=true;}
+setTimeout(ready,10000);
+
+/* ---------- canvas ---------- */
+const cv=$("#cv"),cx=cv.getContext("2d");let DPR=1,CW=0,CH=0,need=true;
+function size(){DPR=Math.min(devicePixelRatio||1,2);CW=innerWidth;CH=innerHeight;cv.width=CW*DPR;cv.height=CH*DPR;need=true;}
+const ok=im=>im&&im.complete&&im.naturalWidth;
+function cover(im,alpha=1){if(!ok(im))return false;const s=Math.max(CW/im.naturalWidth,CH/im.naturalHeight);const w=im.naturalWidth*s,h=im.naturalHeight*s;cx.globalAlpha=alpha;cx.drawImage(im,(CW-w)/2*DPR,(CH-h)/2*DPR,w*DPR,h*DPR);cx.globalAlpha=1;return true;}
+function frameAt(i){i=Math.max(0,Math.min(frames.length-1,i));let k=i;while(k>0&&!ok(frames[k]))k--;return frames[k];}
+
+/* cutaway view state: image-space centre + scale */
+function baseView(pan){const W=imgs.cut.naturalWidth||1344,H=imgs.cut.naturalHeight||576;const s=Math.max(CW/W,CH/H*.0+CH/H);const sc=Math.max(CW/W,CH/H);const vw=CW/sc;const cxm=vw/2+(W-vw)*pan;return {x:cxm,y:H/2,s:sc,W,H};}
+let dive=null; /* {from,to,t0,dur,dir} */
+function curView(pan){let v=baseView(pan);if(dive){const t=Math.min(1,(performance.now()-dive.t0)/dive.dur);const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const k=dive.dir>0?e:1-e;const a=dive.from,b=dive.to;v={x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,s:a.s*Math.pow(b.s/a.s,k),W:a.W,H:a.H};if(t<1)need=true;else if(dive.dir<0)dive=null;}return v;}
+function drawView(im,v,alpha=1){if(!ok(im))return;const dx=CW/2-v.x*v.s,dy=CH/2-v.y*v.s;cx.globalAlpha=alpha;cx.drawImage(im,dx*DPR,dy*DPR,v.W*v.s*DPR,v.H*v.s*DPR);cx.globalAlpha=1;}
+function toScreen(v,fx,fy){return [CW/2+(fx*v.W-v.x)*v.s,CH/2+(fy*v.H-v.y)*v.s];}
+
+/* ---------- phases ---------- */
+const P={a:[0,.30],rise:[.30,.44],dis:[.44,.49],pan:[.49,.78],up:[.78,.90],map:[.90,1]};
+const seg=(p,[a,b])=>Math.min(1,Math.max(0,(p-a)/(b-a)));
+function prog(){const r=$("#tour").getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));}
+let lastP=-1,mode="";
+function render(){
+  if(!need&&!dive)return;need=false;
+  const p=prog();cx.fillStyle="#140912";cx.fillRect(0,0,cv.width,cv.height);
+  let m;
+  if(p<P.a[1]){m="a";cover(frameAt(Math.round(seg(p,P.a)*143)));}
+  else if(p<P.rise[1]){m="rise";cover(frameAt(144+Math.round(seg(p,P.rise)*71)));}
+  else{
+    const t=seg(p,P.pan),e=x=>x*x*(3-2*x);const pan=t<.25?.5-.5*e(t/.25):e((t-.25)/.75);let v=curView(pan);
+    if(p<P.up[0]||dive){
+      const d=seg(p,P.dis);
+      drawView(imgs.cut,v,1);if(d<1)drawView(imgs.roof,v,1-d);
+      m=d<1?"dis":"pan";
+    }else{
+      const u=seg(p,P.up);const z=Math.pow(.12,u);v={...v,s:v.s*z};
+      drawView(imgs.cut,v,1-u*.6);cx.fillStyle=`rgba(20,9,18,${Math.min(.92,u*1.1)})`;cx.fillRect(0,0,cv.width,cv.height);
+      m="up";
+    }
+    placeSpots(v,m==="pan"&&!dive);
+  }
+  if(m!=="pan"&&m!=="dis")placeSpots(null,false);
+  ui(p,m);
+}
+function loop(){render();requestAnimationFrame(loop);}
+
+/* ---------- UI per phase ---------- */
+const hud=(a,b)=>{$("#hudPlace").textContent=a;$("#hudTitle").textContent=b;};
+const rb=[...document.querySelectorAll("#rail button")];
+function ui(p,m){
+  const pa=seg(p,P.a);
+  $("#c1").classList.toggle("on",p<.035);
+  $("#c2").classList.toggle("on",m==="a"&&pa>.25&&pa<.45);
+  $("#c3").classList.toggle("on",m==="a"&&pa>.8);
+  $("#c4").classList.toggle("on",m==="pan"&&seg(p,P.pan)<.18&&!dive);
+  $("#cue").style.opacity=p<.02?1:0;
+  $("#hint").classList.toggle("on",m==="pan"&&!dive&&seg(p,P.pan)>.05&&seg(p,P.pan)<.95);
+  const u=seg(p,P.up),mp=seg(p,P.map);
+  $("#route").classList.toggle("on",u>.55);$("#route").classList.toggle("live",u>.9);
+  $(".endline")&&$(".endline").classList.toggle("on",mp>.6);
+  if(u>.55)drawTrain(mp);
+  $("#veil").style.opacity=m==="pan"||m==="dis"?.35:1;
+  if(m==="a")hud(pa<.5?"Ha'il · 17:40":"Ha'il · 17:52",pa<.5?"The platform":"The arrival");
+  else if(m==="rise")hud("Ha'il · 17:55","Rising over the train");
+  else if(m==="dis"||m==="pan")hud("Aboard","The train, from above");
+  else hud("Northern Arabia","The route");
+  $("#hud").style.opacity=u>.55?0:1;
+  const ch=p<.12?0:p<P.rise[1]?1:p<P.up[0]?2:3;rb.forEach((b,i)=>b.classList.toggle("on",i===ch));
+}
+rb.forEach(b=>b.onclick=()=>{const s=$("#tour");scrollTo({top:s.offsetTop+(s.offsetHeight-innerHeight)*+b.dataset.p,behavior:"smooth"});});
+
+/* ---------- hotspots ---------- */
+const spots=$("#spots");
+spots.innerHTML=SPACES.map(s=>`<button class="sp" data-id="${s.id}" aria-label="Step inside ${s.h}"></button>`).join("");
+const spEls=[...spots.children];
+function placeSpots(v,on){spots.classList.toggle("on",!!on);if(!v)return;SPACES.forEach((s,i)=>{const [x0,y0]=toScreen(v,s.r[0],s.r[1]),[x1,y1]=toScreen(v,s.r[2],s.r[3]);const e=spEls[i].style;e.left=x0+"px";e.top=y0+"px";e.width=(x1-x0)+"px";e.height=(y1-y0)+"px";});}
+const card=$("#card"),cardv=$("#cardv");let curPrev="";
+function showCard(i,el){const s=SPACES[i];$("#cardk").textContent=s.k;$("#cardh").textContent=s.h;$("#cardp").textContent=s.p;if(curPrev!==s.prev){cardv.src=s.prev;curPrev=s.prev;}cardv.play().catch(()=>{});const r=el.getBoundingClientRect();let x=r.left+r.width/2-130,y=r.top-210;if(y<10)y=r.bottom+12;x=Math.max(10,Math.min(innerWidth-270,x));card.style.left=x+"px";card.style.top=y+"px";card.classList.add("on");spots.classList.add("dim");el.classList.add("hot");}
+function hideCard(el){card.classList.remove("on");cardv.pause();spots.classList.remove("dim");el&&el.classList.remove("hot");}
+spEls.forEach((el,i)=>{el.onmouseenter=el.onfocus=()=>showCard(i,el);el.onmouseleave=el.onblur=()=>hideCard(el);el.onclick=()=>{hideCard(el);enter(i,el);};});
+
+/* ---------- dive into Matterport, in place ---------- */
+const portal=$("#portal");let inside=-1,returnTo=null;
+function mini(){ $("#mini").innerHTML=SPACES.map((s,i)=>(i===3||i===4?'<span class="gap"></span>':'')+`<button data-i="${i}" class="${i===inside?'on':''}"><i></i>${s.h.replace('The ','')}</button>`).join("");
+  [...$("#mini").querySelectorAll("button")].forEach(b=>b.onclick=()=>swap(+b.dataset.i));}
+function loadTour(i){const s=SPACES[i];$("#poster").src=s.poster;$("#wk").textContent=s.k;$("#wh").textContent=s.h;$("#stand").textContent=STAND[s.tour];portal.classList.remove("ready");
+  const old=portal.querySelector("iframe");
+  if(EMBED){if(old&&old.dataset.t===s.tour){portal.classList.add("ready");return;}old&&old.remove();const f=document.createElement("iframe");f.dataset.t=s.tour;f.allow="xr-spatial-tracking; fullscreen";f.allowFullscreen=true;f.title="Matterport 3D walkthrough";f.src=TOURS[s.tour];f.onload=()=>setTimeout(()=>portal.classList.add("ready"),600);portal.insertBefore(f,$("#loadmsg"));}
+  else{$("#loadmsg").textContent="Live 3D walkthrough plays here in the hosted tour";}
+  mini();}
+function panNow(){const t=seg(prog(),P.pan),e=x=>x*x*(3-2*x);return t<.25?.5-.5*e(t/.25):e((t-.25)/.75);}
+function enter(i,el){if(dive)return;inside=i;const s=SPACES[i];const v=baseView(panNow());returnTo=v;
+  const W=v.W,H=v.H,rw=(s.r[2]-s.r[0])*W,rh=(s.r[3]-s.r[1])*H;const ts=Math.max(CW/rw,CH/rh)*1.02;
+  dive={from:v,to:{x:(s.r[0]+s.r[2])/2*W,y:(s.r[1]+s.r[3])/2*H,s:ts,W,H},t0:performance.now(),dur:1100,dir:1};need=true;
+  const r=el.getBoundingClientRect();Object.assign(portal.style,{transition:"none",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",borderRadius:"8px"});
+  loadTour(i);document.body.classList.add("locked");
+  requestAnimationFrame(()=>{portal.style.transition="";portal.classList.add("open");requestAnimationFrame(()=>Object.assign(portal.style,{left:"0px",top:"0px",width:innerWidth+"px",height:innerHeight+"px",borderRadius:"0px"}));});
+  setTimeout(()=>{portal.classList.add("full");$("#back").focus();},1100);}
+function swap(i){if(i===inside)return;inside=i;portal.classList.remove("ready");setTimeout(()=>loadTour(i),250);}
+function leave(){if(inside<0)return;const s=SPACES[inside];portal.classList.remove("full");
+  const v=returnTo,[x0,y0]=toScreen(v,s.r[0],s.r[1]),[x1,y1]=toScreen(v,s.r[2],s.r[3]);
+  Object.assign(portal.style,{left:x0+"px",top:y0+"px",width:(x1-x0)+"px",height:(y1-y0)+"px",borderRadius:"8px"});
+  const W=v.W,H=v.H,rw=(s.r[2]-s.r[0])*W,rh=(s.r[3]-s.r[1])*H;
+  dive={from:v,to:{x:(s.r[0]+s.r[2])/2*W,y:(s.r[1]+s.r[3])/2*H,s:Math.max(CW/rw,CH/rh)*1.02,W,H},t0:performance.now(),dur:1100,dir:-1};need=true;
+  setTimeout(()=>{portal.classList.remove("open");document.body.classList.remove("locked");inside=-1;},1050);}
+$("#back").onclick=leave;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&inside>=0)leave();});
+
+/* ---------- drag to pan in cutaway ---------- */
+let drag=null;
+cv.addEventListener("pointerdown",e=>{const p=prog();if(p<P.pan[0]||p>P.pan[1])return;drag={x:e.clientX,y:scrollY};});
+addEventListener("pointermove",e=>{if(!drag)return;const s=$("#tour");const span=(s.offsetHeight-innerHeight)*(P.pan[1]-P.pan[0]);const v=baseView(0);const panPx=v.W*v.s-CW;if(panPx<=0)return;scrollTo(0,drag.y-(e.clientX-drag.x)/panPx*span);});
+addEventListener("pointerup",()=>drag=null);
+
+/* ---------- route ---------- */
+const C={riyadh:[46.72,24.71,"Riyadh"],qassim:[43.97,26.33,"Al Qassim"],hail:[41.69,27.52,"Ha'il"],jouf:[40.21,29.97,"Al-Jouf"]};
+const J=[{n:"The Desert Kingdoms",t:"4 days · 3 nights · Oct–May",path:["riyadh","jouf","hail","riyadh"],d:"Ancient Arabia through Al-Jouf and Ha'il: kingdoms, caravan routes and living traditions."},
+{n:"Shadows of Aja",t:"3 days · 2 nights · Oct–May",path:["riyadh","hail","qassim","riyadh"],d:"The wild heart of Ha'il: granite mountains, desert traditions and vast night skies."}];
+let jSel=0;
+$("#route").innerHTML=`<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="gl"><stop offset="0" stop-color="#c9a35e" stop-opacity=".4"/><stop offset="1" stop-color="#c9a35e" stop-opacity="0"/></radialGradient></defs><g id="stars"></g><path id="r0" class="rt"/><path id="r1" class="rt"/><g id="cities"></g><g id="trn"><circle r="16" fill="url(#gl)"/><rect x="-11" y="-3.5" width="22" height="7" rx="3" fill="#efe6d6"/></g></svg>
+<div class="jt"><h2>Every stop, one step away.</h2><div class="stops" id="jstops"></div><p id="jd"></p><div class="tabs" id="tabs">${J.map((j,i)=>`<button data-j="${i}" class="${i?'':'on'}">${j.n}<small>${j.t}</small></button>`).join("")}</div></div>
+<div class="endline"><h2>Guests board twice.</h2><p>Once here. Once in Riyadh. · A virtual-tour concept by H&amp;H Technology</p></div>`;
+const PR=([lo,la])=>[520+(lo-43)*(380/7),560-(la-24)*(500/6.5)];
+let st="";for(let i=0;i<140;i++){st+=`<circle cx="${((i*137.5)%1000).toFixed(0)}" cy="${((i*89.3)%600).toFixed(0)}" r="${(((i*7)%10)/10*1.2+.3).toFixed(2)}" fill="#f4eadb" opacity="${(.12+((i*13)%10)/24).toFixed(2)}"/>`;}
+$("#stars").innerHTML=st;
+$("#cities").innerHTML=Object.values(C).map(c=>{const [x,y]=PR(c);return `<g class="city"><circle cx="${x}" cy="${y}" r="26" fill="url(#gl)"/><circle class="pt" cx="${x}" cy="${y}" r="4"/><text x="${x+12}" y="${y+5}">${c[2]}</text></g>`;}).join("");
+function curve(a,b,k){const [x1,y1]=PR(C[a]),[x2,y2]=PR(C[b]);return [x1,y1,(x1+x2)/2+(y2-y1)*k,(y1+y2)/2-(x2-x1)*k,x2,y2];}
+J.forEach((j,i)=>{let d="";j.path.slice(1).forEach((s,k)=>{const c=curve(j.path[k],s,i?-.12:.12);d+=(k?"":`M${c[0]},${c[1]}`)+` Q${c[2]},${c[3]} ${c[4]},${c[5]}`;});$("#r"+i).setAttribute("d",d);});
+function setJ(i){jSel=i;document.querySelectorAll("#tabs button").forEach((b,k)=>b.classList.toggle("on",k===i));$("#jstops").textContent=J[i].path.map(s=>C[s][2].toUpperCase()).join("  ›  ");$("#jd").textContent=J[i].d;need=true;}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>setJ(+b.dataset.j));setJ(0);
+function drawTrain(t){[0,1].forEach(i=>{const el=$("#r"+i),L=el.getTotalLength();el.style.strokeDasharray=L;el.style.strokeDashoffset=i===jSel?L*(1-Math.min(1,t*1.4)):L;});
+  const el=$("#r"+jSel),L=el.getTotalLength(),pt=el.getPointAtLength(L*Math.min(1,t)),pt2=el.getPointAtLength(Math.min(L,L*Math.min(1,t)+1));const a=Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI;$("#trn").setAttribute("transform",`translate(${pt.x},${pt.y}) rotate(${a})`);}
+
+if(matchMedia("(hover:none)").matches)$("#hint").textContent="Tap a carriage to step inside";
+const msvg=$("#route svg");function fitMap(){const port=innerWidth/innerHeight<.8;msvg.setAttribute("viewBox",port?"330 60 450 540":"0 0 1000 600");msvg.setAttribute("preserveAspectRatio",port?"xMidYMax meet":"xMidYMid slice");}fitMap();addEventListener("resize",fitMap);
+addEventListener("scroll",()=>need=true,{passive:true});
+addEventListener("resize",()=>{size();if(inside>=0)Object.assign(portal.style,{width:innerWidth+"px",height:innerHeight+"px"});});
+size();loop();
+}
+</script>
+</body>
+</html>
